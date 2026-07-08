@@ -17,6 +17,21 @@ const _iconsByName = {
 /// Material icon it stands for.
 IconData iconForName(String name) => _iconsByName[name] ?? Icons.circle_outlined;
 
+/// (label, icon_name) pairs offered when picking a child's interests —
+/// icon_name values must match `_iconsByName` above and `categories.icon_name`.
+const interestOptions = [
+  ('Swimming', 'pool'),
+  ('English', 'menu_book'),
+  ('Art', 'palette'),
+  ('Music', 'music_note'),
+  ('Ballet', 'sports_gymnastics'),
+  ('Sports', 'sports_soccer'),
+  ('Montessori', 'extension'),
+  ('Gym', 'fitness_center'),
+  ('Development', 'psychology'),
+  ('Therapy', 'favorite'),
+];
+
 class Category {
   const Category({required this.id, required this.name, required this.icon});
 

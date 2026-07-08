@@ -4,6 +4,7 @@ import '../../data/repositories/child_repository.dart';
 import '../../main.dart';
 import '../../models/child.dart';
 import '../../theme/app_colors.dart';
+import 'add_child_screen.dart';
 
 const _tintColors = [
   AppColors.primaryGreen,
@@ -29,8 +30,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _refresh() {
     final future = ChildRepository.fetchForCurrentUser();
-    setState(() => _future = future);
+    setState(() {
+      _future = future;
+    });
     return future;
+  }
+
+  static const _resultMessages = {
+    'added': 'Child added.',
+    'updated': 'Child updated.',
+    'removed': 'Child removed.',
+  };
+
+  Future<void> _openChildEditor({Child? child}) async {
+    final result = await AddChildScreen.push(context, child: child);
+    if (!mounted || result == null) return;
+    _refresh();
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(_resultMessages[result]!)));
   }
 
   @override
@@ -57,25 +75,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             body = ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               children: [
-                Row(
-                  children: [
-                    Text(
-                      'My Children',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const Spacer(),
-                    TextButton(
-                      onPressed: () {},
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.primaryGreen,
-                      ),
-                      child: const Text('Edit'),
-                    ),
-                  ],
+                Text(
+                  'My Children',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 16),
                 if (children.isEmpty)
@@ -91,11 +95,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   )
                 else
                   for (final child in children) ...[
-                    _ChildCard(child: child),
+                    _ChildCard(
+                      child: child,
+                      onEdit: () => _openChildEditor(child: child),
+                    ),
                     const SizedBox(height: 16),
                   ],
                 ElevatedButton.icon(
-                  onPressed: () {},
+                  onPressed: _openChildEditor,
                   icon: const Icon(Icons.add_rounded),
                   label: const Text('Add Another Child'),
                 ),
@@ -122,9 +129,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
 
 class _ChildCard extends StatelessWidget {
-  const _ChildCard({required this.child});
+  const _ChildCard({required this.child, required this.onEdit});
 
   final Child child;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -190,6 +198,13 @@ class _ChildCard extends StatelessWidget {
                   ],
                 ),
               ),
+              IconButton(
+                onPressed: onEdit,
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  color: AppColors.textSecondary,
+                ),
+              ),
             ],
           ),
           if (!hasActivities) ...[
@@ -215,7 +230,7 @@ class _ChildCard extends StatelessWidget {
                   _InterestIcon(icon: child.interestIcons[i], index: i),
                   const SizedBox(width: 10),
                 ],
-                _AddInterestButton(),
+                _AddInterestButton(onTap: onEdit),
               ],
             ),
           ],
@@ -284,10 +299,14 @@ class _InterestIcon extends StatelessWidget {
 }
 
 class _AddInterestButton extends StatelessWidget {
+  const _AddInterestButton({required this.onTap});
+
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () {},
+      onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
         width: 44,
