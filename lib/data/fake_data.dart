@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/booking.dart';
 import '../models/category.dart';
+import '../models/message.dart';
 import '../models/review.dart';
 import '../models/teacher.dart';
 
@@ -148,5 +149,94 @@ final List<Booking> userBookings = [
     date: _daysFromToday(-30),
     time: '04:00 PM',
     status: BookingStatus.completed,
+  ),
+];
+
+final List<Conversation> conversations = [
+  Conversation(
+    name: 'Emily',
+    initials: 'E',
+    timeLabel: '10:30 AM',
+    unreadCount: 1,
+    messages: [
+      ChatMessage(
+        text: 'Hi! Just confirming our session this week.',
+        isMe: true,
+        time: 'Mon 6:12 PM',
+      ),
+      ChatMessage(
+        text: "Yes, that works great! I'll bring some new picture books too.",
+        isMe: false,
+        time: 'Mon 6:20 PM',
+      ),
+      ChatMessage(
+        text: 'See you tomorrow at 10 AM!',
+        isMe: false,
+        time: '10:30 AM',
+      ),
+    ],
+  ),
+  Conversation(
+    name: 'Rachel',
+    initials: 'R',
+    timeLabel: 'Yesterday',
+    messages: [
+      ChatMessage(
+        text: 'Thank you so much for today, she loved it!',
+        isMe: true,
+        time: 'Yesterday 5:02 PM',
+      ),
+      ChatMessage(
+        text: 'Thank you! See you soon',
+        isMe: false,
+        time: 'Yesterday 5:10 PM',
+      ),
+    ],
+  ),
+  Conversation(
+    name: 'Lina',
+    initials: 'L',
+    timeLabel: 'Yesterday',
+    messages: [
+      ChatMessage(
+        text: 'How did Sophie do with the sorting activity?',
+        isMe: true,
+        time: 'Yesterday 3:40 PM',
+      ),
+      ChatMessage(
+        text: 'She did wonderfully! Here is the homework for today.',
+        isMe: false,
+        time: 'Yesterday 4:00 PM',
+      ),
+    ],
+  ),
+  Conversation(
+    name: 'LittleSteps Team',
+    initials: 'LS',
+    timeLabel: '2 days ago',
+    messages: [
+      ChatMessage(
+        text: 'Your booking for May 22 is confirmed.',
+        isMe: false,
+        time: '2 days ago',
+      ),
+    ],
+  ),
+  Conversation(
+    name: 'Sophie (Mom of Liam)',
+    initials: 'S',
+    timeLabel: '3 days ago',
+    messages: [
+      ChatMessage(
+        text: 'Emily has been amazing with my son, highly recommend her!',
+        isMe: false,
+        time: '3 days ago',
+      ),
+      ChatMessage(
+        text: 'Thank you for the recommendation!',
+        isMe: true,
+        time: '3 days ago',
+      ),
+    ],
   ),
 ];
