@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/booking.dart';
 import '../models/category.dart';
+import '../models/child.dart';
 import '../models/message.dart';
 import '../models/review.dart';
 import '../models/teacher.dart';
@@ -239,4 +240,30 @@ final List<Conversation> conversations = [
       ),
     ],
   ),
+];
+
+const children = [
+  Child(
+    name: 'Mia',
+    initials: 'M',
+    ageYears: 3,
+    birthYear: 2023,
+    traits: ['Curious', 'Active', 'Social'],
+    interestIcons: [
+      Icons.pool_rounded,
+      Icons.palette_rounded,
+      Icons.music_note_rounded,
+    ],
+    classes: [
+      ChildClassSchedule(
+        subject: 'Swimming',
+        schedule: 'Every Tue & Thu, 4:00 PM',
+      ),
+      ChildClassSchedule(
+        subject: 'English Play',
+        schedule: 'Every Sat, 10:00 AM',
+      ),
+    ],
+  ),
+  Child(name: 'Noah', initials: 'N', ageYears: 1, birthYear: 2025),
 ];
