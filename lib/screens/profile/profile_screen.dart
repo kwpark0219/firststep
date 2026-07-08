@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/fake_data.dart';
 import '../../models/child.dart';
 import '../../theme/app_colors.dart';
+import '../auth/login_screen.dart';
 
 const _tintColors = [
   AppColors.primaryGreen,
@@ -46,6 +47,17 @@ class ProfileScreen extends StatelessWidget {
             onPressed: () {},
             icon: const Icon(Icons.add_rounded),
             label: const Text('Add Another Child'),
+          ),
+          const SizedBox(height: 24),
+          Center(
+            child: TextButton.icon(
+              onPressed: () => LoginScreen.open(context),
+              icon: const Icon(Icons.logout_rounded),
+              label: const Text('Log Out'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.textSecondary,
+              ),
+            ),
           ),
         ],
       ),
