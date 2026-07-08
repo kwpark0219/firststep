@@ -4,6 +4,7 @@ import '../../models/review.dart';
 import '../../models/teacher.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/section_header.dart';
+import '../booking/booking_screen.dart';
 
 const _profileTabs = [
   (icon: Icons.info_outline_rounded, label: 'About'),
@@ -118,7 +119,7 @@ class _TeacherProfileScreenState extends State<TeacherProfileScreen> {
                   children: [
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: () {},
+                        onPressed: () => BookingScreen.open(context, teacher),
                         child: const Text('Book Trial'),
                       ),
                     ),
