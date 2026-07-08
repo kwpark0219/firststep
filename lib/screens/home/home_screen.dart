@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/fake_data.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/category_tile.dart';
+import '../../widgets/section_header.dart';
 import '../../widgets/teacher_card.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -16,7 +17,7 @@ class HomeScreen extends StatelessWidget {
         children: [
           const _HomeHeader(),
           const SizedBox(height: 20),
-          const _SectionHeader(title: 'Main Categories'),
+          const SectionHeader(title: 'Main Categories'),
           const SizedBox(height: 12),
           GridView.count(
             crossAxisCount: 4,
@@ -31,7 +32,7 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          _SectionHeader(
+          SectionHeader(
             title: 'Recommended for $currentParentName',
             actionLabel: 'View all',
             onAction: () {},
@@ -52,7 +53,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          _SectionHeader(
+          SectionHeader(
             title: 'Nearby Classes',
             actionLabel: 'View map',
             onAction: () {},
@@ -115,41 +116,6 @@ class _HomeHeader extends StatelessWidget {
             color: AppColors.charcoal,
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, this.actionLabel, this.onAction});
-
-  final String title;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-          ),
-        ),
-        if (actionLabel != null)
-          TextButton(
-            onPressed: onAction,
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.primaryGreen,
-              padding: EdgeInsets.zero,
-              minimumSize: const Size(0, 0),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Text(actionLabel!),
-          ),
       ],
     );
   }

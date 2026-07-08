@@ -18,9 +18,7 @@ void main() {
     await tester.tap(exploreTab);
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Search and filter by age, location, and when.'),
-      findsOneWidget,
-    );
+    expect(find.text('Search classes or teachers'), findsOneWidget);
+    expect(find.text('All Categories'), findsOneWidget);
   });
 }
