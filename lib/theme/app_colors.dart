@@ -14,6 +14,7 @@ class AppColors {
 
   static const Color surface = Colors.white;
   static const Color textSecondary = Color(0xFF8A8583);
+  static const Color border = Color(0xFFE3DEDA);
   static const Color success = primaryGreen;
   static const Color warning = accentCoral;
 }
