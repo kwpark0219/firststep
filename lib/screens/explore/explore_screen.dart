@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../data/fake_data.dart';
+import '../../data/repositories/category_repository.dart';
+import '../../data/repositories/teacher_repository.dart';
 import '../../models/category.dart';
 import '../../models/teacher.dart';
 import '../../theme/app_colors.dart';
@@ -17,6 +18,11 @@ const _locationFilters = [
   (label: 'Studio', type: LocationType.studio),
   (label: 'Online', type: LocationType.online),
 ];
+const _moreCategory = Category(
+  id: 'more',
+  name: 'More',
+  icon: Icons.more_horiz_rounded,
+);
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -33,6 +39,38 @@ class _ExploreScreenState extends State<ExploreScreen> {
   String? _selectedWhen;
   String _query = '';
 
+  List<Category> _categories = [];
+  List<Teacher> _allTeachers = [];
+  bool _loading = true;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final results = await Future.wait([
+        CategoryRepository.fetchAll(),
+        TeacherRepository.fetchAll(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _categories = results[0] as List<Category>;
+        _allTeachers = results[1] as List<Teacher>;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e;
+        _loading = false;
+      });
+    }
+  }
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -41,7 +79,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   List<Teacher> get _filteredTeachers {
     final query = _query.trim().toLowerCase();
-    return recommendedTeachers.where((teacher) {
+    return _allTeachers.where((teacher) {
       final matchesLocation = teacher.locationType == _selectedLocation;
       final matchesQuery =
           query.isEmpty ||
@@ -53,15 +91,33 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_error != null) {
+      return Center(
+        child: Text(
+          'Could not load classes.\n$_error',
+          textAlign: TextAlign.center,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+        ),
+      );
+    }
+
     final results = _filteredTeachers;
 
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: [
-          _SearchBar(controller: _searchController, onChanged: (value) {
-            setState(() => _query = value);
-          }),
+          _SearchBar(
+            controller: _searchController,
+            onChanged: (value) {
+              setState(() => _query = value);
+            },
+          ),
           const SizedBox(height: 20),
           _FilterSection(
             title: 'Age',
@@ -108,19 +164,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
             height: 90,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: categories.length + 1,
+              itemCount: _categories.length + 1,
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
-                if (index == categories.length) {
-                  return const CategoryTile(
-                    category: Category(
-                      name: 'More',
-                      icon: Icons.more_horiz_rounded,
-                    ),
-                    index: 0,
-                  );
+                if (index == _categories.length) {
+                  return const CategoryTile(category: _moreCategory, index: 0);
                 }
-                return CategoryTile(category: categories[index], index: index);
+                return CategoryTile(
+                  category: _categories[index],
+                  index: index,
+                );
               },
             ),
           ),

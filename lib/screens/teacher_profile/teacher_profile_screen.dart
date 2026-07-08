@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../data/repositories/conversation_repository.dart';
 import '../../models/review.dart';
 import '../../models/teacher.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/section_header.dart';
 import '../booking/booking_screen.dart';
+import '../messages/conversation_screen.dart';
 
 const _profileTabs = [
   (icon: Icons.info_outline_rounded, label: 'About'),
@@ -31,6 +33,21 @@ class TeacherProfileScreen extends StatefulWidget {
 
 class _TeacherProfileScreenState extends State<TeacherProfileScreen> {
   bool _isFavorite = false;
+
+  Future<void> _openChat() async {
+    try {
+      final conversation = await ConversationRepository.findOrCreateForTeacher(
+        widget.teacher,
+      );
+      if (mounted) ConversationScreen.open(context, conversation);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Could not start chat. $e')));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +143,7 @@ class _TeacherProfileScreenState extends State<TeacherProfileScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: () {},
+                        onPressed: _openChat,
                         child: const Text('Chat'),
                       ),
                     ),

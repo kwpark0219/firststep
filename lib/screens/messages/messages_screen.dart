@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/fake_data.dart';
+import '../../data/repositories/conversation_repository.dart';
 import '../../models/message.dart';
 import '../../theme/app_colors.dart';
 import 'conversation_screen.dart';
@@ -14,14 +14,20 @@ class MessagesScreen extends StatefulWidget {
 
 class _MessagesScreenState extends State<MessagesScreen> {
   String _query = '';
+  late Future<List<Conversation>> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = ConversationRepository.fetchForCurrentUser();
+  }
+
+  void _refresh() {
+    setState(() => _future = ConversationRepository.fetchForCurrentUser());
+  }
 
   @override
   Widget build(BuildContext context) {
-    final query = _query.trim().toLowerCase();
-    final filtered = conversations
-        .where((c) => c.name.toLowerCase().contains(query))
-        .toList();
-
     return SafeArea(
       child: Column(
         children: [
@@ -37,35 +43,66 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                _SearchBar(onChanged: (value) => setState(() => _query = value)),
+                _SearchBar(
+                  onChanged: (value) => setState(() => _query = value),
+                ),
               ],
             ),
           ),
           Expanded(
-            child: filtered.isEmpty
-                ? Center(
+            child: FutureBuilder<List<Conversation>>(
+              future: _future,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(
                     child: Text(
-                      'No conversations match your search.',
+                      'Could not load your messages.\n${snapshot.error}',
+                      textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: AppColors.textSecondary,
                       ),
                     ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (context, index) {
-                      final conversation = filtered[index];
-                      return _ConversationTile(
-                        conversation: conversation,
-                        onTap: () async {
-                          await ConversationScreen.open(context, conversation);
-                          if (mounted) setState(() {});
-                        },
-                      );
-                    },
-                  ),
+                  );
+                }
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                final query = _query.trim().toLowerCase();
+                final filtered = snapshot.data!
+                    .where((c) => c.name.toLowerCase().contains(query))
+                    .toList();
+
+                if (filtered.isEmpty) {
+                  return Center(
+                    child: Text(
+                      snapshot.data!.isEmpty
+                          ? 'No conversations yet.'
+                          : 'No conversations match your search.',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  );
+                }
+
+                return ListView.separated(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: filtered.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final conversation = filtered[index];
+                    return _ConversationTile(
+                      conversation: conversation,
+                      onTap: () async {
+                        await ConversationScreen.open(context, conversation);
+                        if (mounted) _refresh();
+                      },
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ],
       ),

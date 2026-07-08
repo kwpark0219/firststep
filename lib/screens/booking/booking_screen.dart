@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/fake_data.dart';
-import '../../models/booking.dart';
+import '../../data/repositories/booking_repository.dart';
 import '../../models/teacher.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/date_labels.dart';
@@ -42,7 +41,10 @@ class _BookingScreenState extends State<BookingScreen> {
     return DateTime(now.year, now.month, now.day);
   }
 
-  bool get _canConfirm => _selectedDate != null && _selectedTime != null;
+  bool _isSubmitting = false;
+
+  bool get _canConfirm =>
+      _selectedDate != null && _selectedTime != null && !_isSubmitting;
 
   void _changeMonth(int delta) {
     final next = DateTime(_focusedMonth.year, _focusedMonth.month + delta);
@@ -51,21 +53,27 @@ class _BookingScreenState extends State<BookingScreen> {
     setState(() => _focusedMonth = next);
   }
 
-  void _confirmBooking() {
+  Future<void> _confirmBooking() async {
     final teacher = widget.teacher;
     final date = _selectedDate!;
     final time = _selectedTime!;
+
+    setState(() => _isSubmitting = true);
+    try {
+      await BookingRepository.create(teacher: teacher, date: date, time: time);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not book this class. $e')),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+
     final dateLabel = formatLongDate(date);
-
-    userBookings.add(
-      Booking(
-        teacher: teacher,
-        date: date,
-        time: time,
-        status: BookingStatus.pending,
-      ),
-    );
-
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -142,7 +150,16 @@ class _BookingScreenState extends State<BookingScreen> {
             const SizedBox(height: 28),
             ElevatedButton(
               onPressed: _canConfirm ? _confirmBooking : null,
-              child: const Text('Confirm Booking'),
+              child: _isSubmitting
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Text('Confirm Booking'),
             ),
             const SizedBox(height: 12),
             Text(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../data/repositories/conversation_repository.dart';
 import '../../models/message.dart';
 import '../../theme/app_colors.dart';
 
@@ -9,7 +10,7 @@ class ConversationScreen extends StatefulWidget {
   final Conversation conversation;
 
   static Future<void> open(BuildContext context, Conversation conversation) {
-    conversation.unreadCount = 0;
+    ConversationRepository.markRead(conversation.id);
     return Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ConversationScreen(conversation: conversation),
@@ -32,16 +33,25 @@ class _ConversationScreenState extends State<ConversationScreen> {
     super.dispose();
   }
 
-  void _send() {
+  Future<void> _send() async {
     final text = _textController.text.trim();
     if (text.isEmpty) return;
 
-    setState(() {
-      widget.conversation.messages.add(
-        ChatMessage(text: text, isMe: true, time: 'Just now'),
-      );
-    });
     _textController.clear();
+    try {
+      final message = await ConversationRepository.sendMessage(
+        widget.conversation.id,
+        text,
+      );
+      if (!mounted) return;
+      setState(() => widget.conversation.messages.add(message));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not send message. $e')));
+      return;
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;

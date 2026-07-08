@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/fake_data.dart';
+import '../../data/repositories/booking_repository.dart';
 import '../../models/booking.dart';
 import '../../navigation/main_tab_controller.dart';
 import '../../theme/app_colors.dart';
@@ -18,6 +18,19 @@ class BookingsScreen extends StatefulWidget {
 
 class _BookingsScreenState extends State<BookingsScreen> {
   bool _showUpcoming = true;
+  late Future<List<Booking>> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = BookingRepository.fetchForCurrentUser();
+  }
+
+  Future<void> _refresh() {
+    final future = BookingRepository.fetchForCurrentUser();
+    setState(() => _future = future);
+    return future;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,12 +39,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
       DateTime.now().month,
       DateTime.now().day,
     );
-
-    final upcoming =
-        userBookings.where((b) => !b.date.isBefore(today)).toList()
-          ..sort((a, b) => a.date.compareTo(b.date));
-    final past = userBookings.where((b) => b.date.isBefore(today)).toList()
-      ..sort((a, b) => b.date.compareTo(a.date));
 
     return SafeArea(
       child: Column(
@@ -58,9 +65,39 @@ class _BookingsScreenState extends State<BookingsScreen> {
             ),
           ),
           Expanded(
-            child: _showUpcoming
-                ? _UpcomingList(bookings: upcoming, today: today)
-                : _PastList(bookings: past),
+            child: FutureBuilder<List<Booking>>(
+              future: _future,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Text(
+                      'Could not load your bookings.\n${snapshot.error}',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  );
+                }
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                final bookings = snapshot.data!;
+                final upcoming =
+                    bookings.where((b) => !b.date.isBefore(today)).toList()
+                      ..sort((a, b) => a.date.compareTo(b.date));
+                final past = bookings.where((b) => b.date.isBefore(today)).toList()
+                  ..sort((a, b) => b.date.compareTo(a.date));
+
+                return RefreshIndicator(
+                  onRefresh: _refresh,
+                  child: _showUpcoming
+                      ? _UpcomingList(bookings: upcoming, today: today)
+                      : _PastList(bookings: past),
+                );
+              },
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
@@ -226,28 +263,41 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 40),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    // A scrollable (not just Center) so RefreshIndicator can still detect
+    // the pull gesture while the list is empty.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            const Icon(
-              Icons.event_busy_rounded,
-              size: 32,
-              color: AppColors.textSecondary,
-            ),
-            const SizedBox(height: 10),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+            SizedBox(
+              height: constraints.maxHeight,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 40),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.event_busy_rounded,
+                        size: 32,
+                        color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        message,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -347,6 +397,7 @@ class _BookingCard extends StatelessWidget {
       case BookingStatus.pending:
         return AppColors.accentCoral;
       case BookingStatus.completed:
+      case BookingStatus.cancelled:
         return AppColors.textSecondary;
     }
   }

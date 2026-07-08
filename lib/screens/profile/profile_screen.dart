@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/fake_data.dart';
+import '../../data/repositories/child_repository.dart';
 import '../../main.dart';
 import '../../models/child.dart';
 import '../../theme/app_colors.dart';
@@ -11,55 +11,111 @@ const _tintColors = [
   AppColors.secondaryMint,
 ];
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  late Future<List<Child>> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = ChildRepository.fetchForCurrentUser();
+  }
+
+  Future<void> _refresh() {
+    final future = ChildRepository.fetchForCurrentUser();
+    setState(() => _future = future);
+    return future;
+  }
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-        children: [
-          Row(
-            children: [
-              Text(
-                'My Children',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+      child: FutureBuilder<List<Child>>(
+        future: _future,
+        builder: (context, snapshot) {
+          Widget body;
+          if (snapshot.hasError) {
+            body = Center(
+              child: Text(
+                'Could not load your children.\n${snapshot.error}',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.textSecondary,
                 ),
               ),
-              const Spacer(),
-              TextButton(
-                onPressed: () {},
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primaryGreen,
+            );
+          } else if (!snapshot.hasData) {
+            body = const Center(child: CircularProgressIndicator());
+          } else {
+            final children = snapshot.data!;
+            body = ListView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'My Children',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () {},
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.primaryGreen,
+                      ),
+                      child: const Text('Edit'),
+                    ),
+                  ],
                 ),
-                child: const Text('Edit'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          for (final child in children) ...[
-            _ChildCard(child: child),
-            const SizedBox(height: 16),
-          ],
-          ElevatedButton.icon(
-            onPressed: () {},
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Add Another Child'),
-          ),
-          const SizedBox(height: 24),
-          Center(
-            child: TextButton.icon(
-              onPressed: () => supabase.auth.signOut(),
-              icon: const Icon(Icons.logout_rounded),
-              label: const Text('Log Out'),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.textSecondary,
-              ),
-            ),
-          ),
-        ],
+                const SizedBox(height: 16),
+                if (children.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Text(
+                      "You haven't added any children yet.",
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  )
+                else
+                  for (final child in children) ...[
+                    _ChildCard(child: child),
+                    const SizedBox(height: 16),
+                  ],
+                ElevatedButton.icon(
+                  onPressed: () {},
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Add Another Child'),
+                ),
+                const SizedBox(height: 24),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () => supabase.auth.signOut(),
+                    icon: const Icon(Icons.logout_rounded),
+                    label: const Text('Log Out'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }
+
+          return RefreshIndicator(onRefresh: _refresh, child: body);
+        },
       ),
     );
   }
