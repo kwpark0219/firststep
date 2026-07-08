@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'config/google_auth_config.dart';
 import 'config/supabase_config.dart';
 import 'screens/auth/auth_gate.dart';
 import 'theme/app_theme.dart';
@@ -10,6 +12,9 @@ Future<void> main() async {
   await Supabase.initialize(
     url: SupabaseConfig.url,
     publishableKey: SupabaseConfig.publishableKey,
+  );
+  await GoogleSignIn.instance.initialize(
+    serverClientId: GoogleAuthConfig.webClientId,
   );
   runApp(const FirstStepApp());
 }

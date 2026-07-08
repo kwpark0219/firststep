@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../main.dart';
@@ -6,10 +7,6 @@ import '../../theme/app_colors.dart';
 
 final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
-/// Google sign-in needs an OAuth client set up in Google Cloud Console and
-/// the Google provider enabled in the Supabase dashboard before it can work
-/// — the button is a placeholder until that's done. Email/password is fully
-/// wired to Supabase Auth.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -21,6 +18,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   bool _isSignUp = false;
   bool _isSubmitting = false;
+  bool _isGoogleSubmitting = false;
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -65,6 +63,31 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) _showMessage('Something went wrong. Please try again.');
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  Future<void> _signInWithGoogle() async {
+    setState(() => _isGoogleSubmitting = true);
+    try {
+      final account = await GoogleSignIn.instance.authenticate();
+      final idToken = account.authentication.idToken;
+      if (idToken == null) {
+        throw Exception('Google did not return an ID token.');
+      }
+      await supabase.auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: idToken,
+      );
+    } on GoogleSignInException catch (e) {
+      if (mounted && e.code != GoogleSignInExceptionCode.canceled) {
+        _showMessage('Google sign-in failed. ${e.description ?? e.code}');
+      }
+    } on AuthException catch (e) {
+      if (mounted) _showMessage(e.message);
+    } catch (e) {
+      if (mounted) _showMessage('Something went wrong. Please try again.');
+    } finally {
+      if (mounted) setState(() => _isGoogleSubmitting = false);
     }
   }
 
@@ -133,9 +156,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 28),
                 _GoogleButton(
-                  onPressed: () => _showMessage(
-                    'Google sign-in setup is coming soon — use email for now.',
-                  ),
+                  onPressed: (_isSubmitting || _isGoogleSubmitting)
+                      ? null
+                      : _signInWithGoogle,
+                  isLoading: _isGoogleSubmitting,
                 ),
                 const SizedBox(height: 20),
                 Row(
@@ -186,7 +210,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 20),
                 ElevatedButton(
-                  onPressed: _isSubmitting ? null : _submit,
+                  onPressed: (_isSubmitting || _isGoogleSubmitting)
+                      ? null
+                      : _submit,
                   child: _isSubmitting
                       ? const SizedBox(
                           width: 20,
@@ -212,7 +238,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       TextButton(
-                        onPressed: _isSubmitting
+                        onPressed: (_isSubmitting || _isGoogleSubmitting)
                             ? null
                             : () => setState(() => _isSignUp = !_isSignUp),
                         style: TextButton.styleFrom(
@@ -233,9 +259,10 @@ class _LoginScreenState extends State<LoginScreen> {
 }
 
 class _GoogleButton extends StatelessWidget {
-  const _GoogleButton({required this.onPressed});
+  const _GoogleButton({required this.onPressed, this.isLoading = false});
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -245,33 +272,42 @@ class _GoogleButton extends StatelessWidget {
         backgroundColor: Colors.white,
         side: const BorderSide(color: AppColors.border),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 22,
-            height: 22,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-            child: const Text(
-              'G',
-              style: TextStyle(
-                color: Color(0xFF4285F4),
-                fontWeight: FontWeight.w800,
-                fontSize: 16,
+      child: isLoading
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.primaryGreen,
               ),
+            )
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 22,
+                  height: 22,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Text(
+                    'G',
+                    style: TextStyle(
+                      color: Color(0xFF4285F4),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  'Continue with Google',
+                  style: TextStyle(color: AppColors.charcoal),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(width: 10),
-          const Text(
-            'Continue with Google',
-            style: TextStyle(color: AppColors.charcoal),
-          ),
-        ],
-      ),
     );
   }
 }
