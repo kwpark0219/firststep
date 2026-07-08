@@ -242,7 +242,7 @@ class _ChildCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             for (final childClass in child.classes) ...[
-              _ClassRow(childClass: childClass),
+              _ClassRow(childName: child.name, childClass: childClass),
               const SizedBox(height: 8),
             ],
           ],
@@ -326,16 +326,34 @@ class _AddInterestButton extends StatelessWidget {
 }
 
 class _ClassRow extends StatelessWidget {
-  const _ClassRow({required this.childClass});
+  const _ClassRow({required this.childName, required this.childClass});
 
+  final String childName;
   final ChildClassSchedule childClass;
+
+  void _showDetails(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(childClass.subject),
+        content: Text('$childName · ${childClass.schedule}'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
     return InkWell(
-      onTap: () {},
+      onTap: () => _showDetails(context),
       borderRadius: BorderRadius.circular(14),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
