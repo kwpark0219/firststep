@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../data/fake_data.dart';
+import '../../main.dart';
 import '../../models/child.dart';
 import '../../theme/app_colors.dart';
-import '../auth/login_screen.dart';
 
 const _tintColors = [
   AppColors.primaryGreen,
@@ -51,7 +51,7 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 24),
           Center(
             child: TextButton.icon(
-              onPressed: () => LoginScreen.open(context),
+              onPressed: () => supabase.auth.signOut(),
               icon: const Icon(Icons.logout_rounded),
               label: const Text('Log Out'),
               style: TextButton.styleFrom(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config/supabase_config.dart';
-import 'navigation/main_shell.dart';
+import 'screens/auth/auth_gate.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -25,7 +25,7 @@ class LittleStepsApp extends StatelessWidget {
       title: 'LittleSteps',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const MainShell(),
+      home: const AuthGate(),
     );
   }
 }
