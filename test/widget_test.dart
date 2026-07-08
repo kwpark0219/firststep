@@ -9,10 +9,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const LittleStepsApp());
 
-    expect(
-      find.text('Greeting, categories, and recommended teachers land here.'),
-      findsOneWidget,
-    );
+    expect(find.text('Hi, Soo Ah 👋'), findsOneWidget);
 
     final exploreTab = find.descendant(
       of: find.byType(AppBottomNavBar),
