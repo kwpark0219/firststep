@@ -5,11 +5,14 @@ import '../../data/repositories/profile_repository.dart';
 import '../../data/repositories/teacher_repository.dart';
 import '../../models/category.dart';
 import '../../models/teacher.dart';
+import '../../navigation/main_tab_controller.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/category_tile.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/teacher_card.dart';
 import '../teacher_profile/teacher_profile_screen.dart';
+
+const _exploreTabIndex = 1;
 
 class _HomeData {
   const _HomeData({
@@ -97,7 +100,8 @@ class _HomeScreenState extends State<HomeScreen> {
               SectionHeader(
                 title: 'Recommended for ${data.parentName}',
                 actionLabel: 'View all',
-                onAction: () {},
+                onAction: () =>
+                    MainTabController.of(context).goToTab(_exploreTabIndex),
               ),
               const SizedBox(height: 12),
               SizedBox(

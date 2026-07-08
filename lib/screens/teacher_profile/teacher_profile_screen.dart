@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../data/repositories/conversation_repository.dart';
 import '../../models/review.dart';
@@ -7,6 +8,8 @@ import '../../theme/app_colors.dart';
 import '../../widgets/section_header.dart';
 import '../booking/booking_screen.dart';
 import '../messages/conversation_screen.dart';
+
+const _reviewPreviewCount = 3;
 
 const _profileTabs = [
   (icon: Icons.info_outline_rounded, label: 'About'),
@@ -33,6 +36,52 @@ class TeacherProfileScreen extends StatefulWidget {
 
 class _TeacherProfileScreenState extends State<TeacherProfileScreen> {
   bool _isFavorite = false;
+
+  Future<void> _shareTeacher() async {
+    final teacher = widget.teacher;
+    await SharePlus.instance.share(
+      ShareParams(
+        text:
+            'Check out ${teacher.name} on FirstStep — ${teacher.subject} '
+            'classes, ${teacher.priceLabel}.',
+      ),
+    );
+  }
+
+  void _showAllReviews() {
+    final teacher = widget.teacher;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => DraggableScrollableSheet(
+        initialChildSize: 0.7,
+        minChildSize: 0.4,
+        maxChildSize: 0.9,
+        expand: false,
+        builder: (context, scrollController) => ListView(
+          controller: scrollController,
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+          children: [
+            Text(
+              'Parent Reviews',
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 16),
+            for (final review in teacher.reviews) ...[
+              _ReviewCard(review: review),
+              const SizedBox(height: 12),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 
   Future<void> _openChat() async {
     try {
@@ -64,6 +113,7 @@ class _TeacherProfileScreenState extends State<TeacherProfileScreen> {
             isFavorite: _isFavorite,
             onToggleFavorite: () =>
                 setState(() => _isFavorite = !_isFavorite),
+            onShare: _shareTeacher,
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
@@ -158,11 +208,13 @@ class _TeacherProfileScreenState extends State<TeacherProfileScreen> {
                 const SizedBox(height: 24),
                 SectionHeader(
                   title: 'Parent Reviews',
-                  actionLabel: 'See all',
-                  onAction: () {},
+                  actionLabel: teacher.reviews.length > _reviewPreviewCount
+                      ? 'See all'
+                      : null,
+                  onAction: _showAllReviews,
                 ),
                 const SizedBox(height: 12),
-                for (final review in teacher.reviews) ...[
+                for (final review in teacher.reviews.take(_reviewPreviewCount)) ...[
                   _ReviewCard(review: review),
                   const SizedBox(height: 12),
                 ],
@@ -180,11 +232,13 @@ class _ProfileHeader extends StatelessWidget {
     required this.teacher,
     required this.isFavorite,
     required this.onToggleFavorite,
+    required this.onShare,
   });
 
   final Teacher teacher;
   final bool isFavorite;
   final VoidCallback onToggleFavorite;
+  final VoidCallback onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -231,7 +285,7 @@ class _ProfileHeader extends StatelessWidget {
                     children: [
                       _HeaderIconButton(
                         icon: Icons.share_rounded,
-                        onTap: () {},
+                        onTap: onShare,
                       ),
                       const SizedBox(width: 10),
                       _HeaderIconButton(
