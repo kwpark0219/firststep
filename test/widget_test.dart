@@ -9,7 +9,7 @@ void main() {
   testWidgets('shows all bottom tabs and switches between them', (
     WidgetTester tester,
   ) async {
-    // Pumps MainShell directly (not LittleStepsApp/AuthGate) since the tab
+    // Pumps MainShell directly (not FirstStepApp/AuthGate) since the tab
     // shell itself doesn't need Supabase. Individual screens do real
     // Supabase queries now, so this only checks navigation, not screen
     // content — those queries fail gracefully (an error state) without a

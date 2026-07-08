@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Colors sampled directly from the LittleSteps design mockup's
+/// Colors sampled directly from the FirstStep design mockup's
 /// "Color Palette" swatch strip.
 class AppColors {
   AppColors._();

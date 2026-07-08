@@ -1,4 +1,4 @@
-package com.example.littlesteps
+package com.firststep.app
 
 import io.flutter.embedding.android.FlutterActivity
 

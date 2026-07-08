@@ -1,4 +1,4 @@
-# LittleSteps
+# FirstStep
 
 "Learn. Grow. Shine." — marketplace app connecting parents in Jakarta with
 verified teachers for home classes/activities for kids aged 3-6 (swimming,
@@ -40,7 +40,8 @@ extend those rather than hardcoding colors/styles in screens.
 6. My bookings — upcoming/past, reschedule
 7. Messages — list + conversation
 8. Child profile — add/manage children
-9. Login/signup — phone OTP (UI shell first, wire up later)
+9. Login/signup — Google + email/password (email fully wired to Supabase
+   Auth; Google sign-in pending OAuth client setup)
 
 Build screens with placeholder/fake data first; wire to Supabase afterward.
 
@@ -48,9 +49,10 @@ Build screens with placeholder/fake data first; wire to Supabase afterward.
 
 - Flutter (frontend, targeting Android first, iOS later via Codemagic cloud
   build since this is a Windows dev machine)
-- Supabase (auth, Postgres DB, realtime chat) — not yet connected
-- Tables (planned): users, children, teachers, categories, availability,
-  bookings, payments, reviews, messages
+- Supabase (auth, Postgres DB, realtime chat) — connected; see
+  `supabase/schema.sql` and `supabase/seed.sql`
+- Tables: profiles, children, child_classes, teachers, categories,
+  availability, bookings, reviews, conversations, messages
 
 **Payments are intentionally deferred** — v1 ships with booking only; payment
 happens in person/bank transfer. Don't add a payment integration unless

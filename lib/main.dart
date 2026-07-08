@@ -11,18 +11,18 @@ Future<void> main() async {
     url: SupabaseConfig.url,
     publishableKey: SupabaseConfig.publishableKey,
   );
-  runApp(const LittleStepsApp());
+  runApp(const FirstStepApp());
 }
 
 final supabase = Supabase.instance.client;
 
-class LittleStepsApp extends StatelessWidget {
-  const LittleStepsApp({super.key});
+class FirstStepApp extends StatelessWidget {
+  const FirstStepApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'LittleSteps',
+      title: 'FirstStep',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       home: const AuthGate(),

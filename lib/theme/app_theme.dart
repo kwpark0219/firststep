@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Central theme for LittleSteps, matching the "clean, friendly, easy to
+/// Central theme for FirstStep, matching the "clean, friendly, easy to
 /// read" design mockup: rounded pill buttons, soft cards, warm neutral
 /// background.
 class AppTheme {
