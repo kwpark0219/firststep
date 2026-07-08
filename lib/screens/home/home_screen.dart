@@ -5,6 +5,7 @@ import '../../theme/app_colors.dart';
 import '../../widgets/category_tile.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/teacher_card.dart';
+import '../teacher_profile/teacher_profile_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -45,9 +46,13 @@ class HomeScreen extends StatelessWidget {
               itemCount: recommendedTeachers.length,
               separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (context, index) {
+                final teacher = recommendedTeachers[index];
                 return SizedBox(
                   width: 320,
-                  child: TeacherCard(teacher: recommendedTeachers[index]),
+                  child: TeacherCard(
+                    teacher: teacher,
+                    onTap: () => TeacherProfileScreen.open(context, teacher),
+                  ),
                 );
               },
             ),

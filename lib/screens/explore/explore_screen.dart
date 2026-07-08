@@ -8,6 +8,7 @@ import '../../widgets/category_tile.dart';
 import '../../widgets/choice_pill.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/teacher_card.dart';
+import '../teacher_profile/teacher_profile_screen.dart';
 
 const _ages = ['3 years', '4 years', '5 years', '6 years'];
 const _whens = ['Today', 'Tomorrow', 'Weekend'];
@@ -135,7 +136,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
             const _EmptyResults()
           else
             for (final teacher in results) ...[
-              TeacherCard(teacher: teacher),
+              TeacherCard(
+                teacher: teacher,
+                onTap: () => TeacherProfileScreen.open(context, teacher),
+              ),
               const SizedBox(height: 12),
             ],
         ],

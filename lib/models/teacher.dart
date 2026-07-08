@@ -1,3 +1,5 @@
+import 'review.dart';
+
 enum LocationType {
   homeVisit('Home Visit'),
   studio('Studio'),
@@ -18,6 +20,9 @@ class Teacher {
     required this.pricePerSession,
     required this.rating,
     required this.reviewCount,
+    required this.ageRange,
+    required this.bio,
+    required this.reviews,
     this.verified = true,
   });
 
@@ -29,6 +34,9 @@ class Teacher {
   final int pricePerSession;
   final double rating;
   final int reviewCount;
+  final String ageRange;
+  final String bio;
+  final List<Review> reviews;
   final bool verified;
 
   String get priceLabel {

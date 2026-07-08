@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/category.dart';
+import '../models/review.dart';
 import '../models/teacher.dart';
 
 /// Fake data standing in for Supabase until the backend is wired up
@@ -30,6 +31,31 @@ const recommendedTeachers = [
     pricePerSession: 250000,
     rating: 4.9,
     reviewCount: 128,
+    ageRange: '3-6 years',
+    bio:
+        'Passionate early childhood educator with 5+ years experience in '
+        'play-based English learning. I create fun and engaging lessons '
+        'tailored to your child\'s personality and pace, mixing songs, '
+        'storytelling, and games so every session feels like playtime '
+        'rather than a lesson.',
+    reviews: [
+      Review(
+        reviewerName: 'Mom of Olivia (4)',
+        rating: 5,
+        comment:
+            'Emily has been teaching Olivia for 8 months. Olivia loves the '
+            'class and has improved so much!',
+        timeLabel: '2 weeks ago',
+      ),
+      Review(
+        reviewerName: 'Mom of Aiden (5)',
+        rating: 4.8,
+        comment:
+            'Very patient and structured. Aiden looks forward to every '
+            'session with Emily.',
+        timeLabel: '1 month ago',
+      ),
+    ],
   ),
   Teacher(
     name: 'Rachel',
@@ -40,6 +66,22 @@ const recommendedTeachers = [
     pricePerSession: 250000,
     rating: 4.9,
     reviewCount: 96,
+    ageRange: '4-6 years',
+    bio:
+        'Certified swim instructor focused on water confidence and safety '
+        'for young beginners. Lessons are gentle, encouraging, and paced '
+        'to each child so they build comfort in the water before moving '
+        'on to strokes.',
+    reviews: [
+      Review(
+        reviewerName: 'Mom of Kenzo (4)',
+        rating: 5,
+        comment:
+            'Kenzo was scared of water and now swims across the pool '
+            'confidently. Rachel is amazing with kids.',
+        timeLabel: '3 days ago',
+      ),
+    ],
   ),
   Teacher(
     name: 'Lina',
@@ -50,5 +92,20 @@ const recommendedTeachers = [
     pricePerSession: 220000,
     rating: 4.8,
     reviewCount: 74,
+    ageRange: '3-5 years',
+    bio:
+        'Montessori-trained educator who builds independence through '
+        'hands-on, child-led activities. Every session is designed around '
+        'your child\'s current interests and developmental stage.',
+    reviews: [
+      Review(
+        reviewerName: 'Mom of Sophie (3)',
+        rating: 4.9,
+        comment:
+            'Lina is so calm and intentional with every activity. Sophie '
+            'asks for her by name now!',
+        timeLabel: '1 week ago',
+      ),
+    ],
   ),
 ];
