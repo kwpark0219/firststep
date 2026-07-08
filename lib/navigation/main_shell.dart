@@ -6,6 +6,7 @@ import '../screens/home/home_screen.dart';
 import '../screens/messages/messages_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import 'app_bottom_nav_bar.dart';
+import 'main_tab_controller.dart';
 
 /// Top-level shell holding the five main tabs. Each tab keeps its own state
 /// via IndexedStack so switching tabs doesn't rebuild/reset scroll position.
@@ -27,13 +28,18 @@ class _MainShellState extends State<MainShell> {
     ProfileScreen(),
   ];
 
+  void _goToTab(int index) => setState(() => _currentIndex = index);
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _tabs),
-      bottomNavigationBar: AppBottomNavBar(
-        currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
+    return MainTabController(
+      goToTab: _goToTab,
+      child: Scaffold(
+        body: IndexedStack(index: _currentIndex, children: _tabs),
+        bottomNavigationBar: AppBottomNavBar(
+          currentIndex: _currentIndex,
+          onTap: _goToTab,
+        ),
       ),
     );
   }

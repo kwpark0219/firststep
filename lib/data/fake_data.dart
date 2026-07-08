@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/booking.dart';
 import '../models/category.dart';
 import '../models/review.dart';
 import '../models/teacher.dart';
@@ -107,5 +108,45 @@ const recommendedTeachers = [
         timeLabel: '1 week ago',
       ),
     ],
+  ),
+];
+
+DateTime _daysFromToday(int days) {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day).add(Duration(days: days));
+}
+
+/// Mutable so the Booking flow can append to it — stands in for a Supabase
+/// `bookings` table read until that's wired up.
+final List<Booking> userBookings = [
+  Booking(
+    teacher: recommendedTeachers[0],
+    date: _daysFromToday(2),
+    time: '10:00 AM',
+    status: BookingStatus.confirmed,
+  ),
+  Booking(
+    teacher: recommendedTeachers[1],
+    date: _daysFromToday(4),
+    time: '04:00 PM',
+    status: BookingStatus.confirmed,
+  ),
+  Booking(
+    teacher: recommendedTeachers[2],
+    date: _daysFromToday(9),
+    time: '10:00 AM',
+    status: BookingStatus.pending,
+  ),
+  Booking(
+    teacher: recommendedTeachers[0],
+    date: _daysFromToday(-14),
+    time: '10:00 AM',
+    status: BookingStatus.completed,
+  ),
+  Booking(
+    teacher: recommendedTeachers[1],
+    date: _daysFromToday(-30),
+    time: '04:00 PM',
+    status: BookingStatus.completed,
   ),
 ];

@@ -1,24 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../data/fake_data.dart';
+import '../../models/booking.dart';
 import '../../models/teacher.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/date_labels.dart';
 import '../../widgets/choice_pill.dart';
 
 const _weekdayLabels = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-const _monthNames = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
 const _timeSlots = [
   '09:00 AM',
   '10:00 AM',
@@ -65,8 +54,17 @@ class _BookingScreenState extends State<BookingScreen> {
   void _confirmBooking() {
     final teacher = widget.teacher;
     final date = _selectedDate!;
-    final dateLabel =
-        '${_monthNames[date.month - 1]} ${date.day}, ${date.year}';
+    final time = _selectedTime!;
+    final dateLabel = formatLongDate(date);
+
+    userBookings.add(
+      Booking(
+        teacher: teacher,
+        date: date,
+        time: time,
+        status: BookingStatus.pending,
+      ),
+    );
 
     showDialog<void>(
       context: context,
@@ -77,7 +75,7 @@ class _BookingScreenState extends State<BookingScreen> {
         title: const Text('Booking Requested'),
         content: Text(
           'Your trial with ${teacher.name} is requested for '
-          '$dateLabel at $_selectedTime. '
+          '$dateLabel at $time. '
           "We'll notify you once ${teacher.name} confirms.",
         ),
         actions: [
@@ -280,7 +278,7 @@ class _MonthCalendar extends StatelessWidget {
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
               Text(
-                '${_monthNames[focusedMonth.month - 1]} ${focusedMonth.year}',
+                '${monthNames[focusedMonth.month - 1]} ${focusedMonth.year}',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
